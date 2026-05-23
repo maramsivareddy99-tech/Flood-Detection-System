@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FloodSense AI v7.0 | Ultimate Disaster Intelligence</title>
+    <meta name="description" content="India's most advanced AI-powered flood monitoring, prediction, and disaster management platform with 15 next-generation features.">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.css" />
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div id="app">
+        <!-- Top Category Nav -->
+        <nav class="category-bar glass" id="category-bar">
+            <div class="brand-mini">
+                <svg class="brand-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3" class="pulse-inner"/>
+                </svg>
+                <span class="brand-text">Flood<em>Sense</em> AI</span>
+            </div>
+            <div class="survival-toggle" style="margin-right:auto; margin-left: 2rem;">
+                <label class="switch">
+                    <input type="checkbox" id="survival-mode-toggle">
+                    <span class="slider"></span>
+                    <span style="font-size: 0.65rem; font-weight: 800; color: var(--danger); margin-left: 0.5rem;">ZERO-NETWORK MODE</span>
+                </label>
+            </div>
+            <div class="cat-group">
+                <button class="cat-btn active" data-category="command" title="Command Center">
+                    <i data-lucide="radar"></i><span>Command</span>
+                </button>
+                <button class="cat-btn" data-category="rescue" title="Rescue Operations">
+                    <i data-lucide="shield"></i><span>Rescue</span>
+                </button>
+                <button class="cat-btn" data-category="intel" title="Intelligence">
+                    <i data-lucide="brain"></i><span>Intel</span>
+                </button>
+                <button class="cat-btn" data-category="govern" title="Governance">
+                    <i data-lucide="landmark"></i><span>Govern</span>
+                </button>
+                <button class="cat-btn" data-category="community" title="Community">
+                    <i data-lucide="users"></i><span>Community</span>
+                </button>
+                <button class="cat-btn" data-category="admin" title="Admin Control">
+                    <i data-lucide="gauge"></i><span>Admin</span>
+                </button>
+            </div>
+            <div class="status-pill" id="global-status">
+                <span class="status-dot"></span> SYSTEM ONLINE
+            </div>
+        </nav>
+
+        <!-- Sidebar -->
+        <aside class="sidebar glass" id="sidebar">
+            <!-- Sub-navigation tabs within categories -->
+            <div class="sub-nav" id="sub-nav">
+                <!-- Dynamically populated -->
+            </div>
+
+            <!-- ═══════════════════════════════════════════ -->
+            <!-- COMMAND CENTER PANELS -->
+            <!-- ═══════════════════════════════════════════ -->
+
+            <!-- Map Panel (Original) -->
+            <div id="map-tab" class="tab-content active" data-category="command">
+                <header class="panel-header">
+                    <h2><i data-lucide="map"></i> Geospatial Command</h2>
+                    <div id="area-label" class="area-name">ORBITAL SCAN READY...</div>
+                </header>
+
+                <div class="discovery-hud">
+                    <div class="hud-item" title="Hospitals"><i data-lucide="hospital"></i> <span id="count-hospitals">0</span></div>
+                    <div class="hud-item" title="Shelters"><i data-lucide="tent"></i> <span id="count-shelters">0</span></div>
+                    <div class="hud-item" title="Schools"><i data-lucide="graduation-cap"></i> <span id="count-schools">0</span></div>
+                </div>
+
+                <section class="controls">
+                    <div class="input-group">
+                        <label>Range Scanner</label>
+                        <input type="range" id="radius-slider" min="5" max="50" value="30">
+                        <span id="radius-val">30 km</span>
+                    </div>
+                    <div class="command-group">
+                        <button id="find-safe-btn" class="btn-primary"><i data-lucide="shield-check"></i> Guardian Scan</button>
+                        <button id="mic-btn" class="btn-icon" title="Voice Search"><i data-lucide="mic"></i></button>
+                        <button id="locate-btn" class="btn-icon" title="Auto-Detect"><i data-lucide="map-pin"></i></button>
+                        <button id="live-gps-btn" class="btn-icon" title="Live Tracking"><i data-lucide="navigation"></i></button>
+                    </div>
+                    <div class="data-access-panel">
+                        <h3>Layers</h3>
+                        <div class="toggle-group" style="display: flex; gap: 1rem;">
+                            <label class="switch"><input type="checkbox" id="toggle-flood" checked><span class="slider"></span> Flood Overlay</label>
+                            <label class="switch"><input type="checkbox" id="toggle-satellite"><span class="slider"></span> Satellite</label>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="telemetry" class="glass-inset scroll-area">
+                    <div class="placeholder-text">INITIATING DEEP-SPACE SCAN...</div>
+                    <div id="data-explorer"></div>
+                </section>
+
+                <div class="forecast-section">
+                    <h3>96H RISK PROJECTION</h3>
+                    <div id="forecast-timeline" class="timeline-row"></div>
+                </div>
+            </div>
+
+            <!-- 1. Digital Twin Panel -->
+            <div id="twin-tab" class="tab-content" data-category="command">
+                <header class="panel-header">
+                    <h2><i data-lucide="waves"></i> AI Digital Twin</h2>
+                    <p class="panel-desc">Virtual river simulation engine</p>
+                </header>
+
+                <div class="control-card">
+                    <label>Select River</label>
+                    <select id="twin-river" class="select-cyber">
+                        <option value="ganga">🏞️ Ganga River</option>
+                        <option value="brahmaputra">🏞️ Brahmaputra</option>
+                        <option value="godavari">🏞️ Godavari</option>
+                        <option value="krishna">🏞️ Krishna</option>
+                        <option value="yamuna">🏞️ Yamuna</option>
+                    </select>
+                </div>
+
+                <div class="control-card">
+                    <label>Dam Release: <span id="dam-val">50%</span></label>
+                    <input type="range" id="dam-slider" min="0" max="100" value="50">
+                    <label>Rainfall Intensity: <span id="rain-val">50mm</span></label>
+                    <input type="range" id="rain-slider" min="0" max="100" value="50">
+                </div>
+
+                <button id="simulate-twin" class="btn-primary"><i data-lucide="play"></i> Run Simulation</button>
+
+                <div id="twin-results" class="scroll-area glass-inset" style="margin-top:1rem;min-height:120px;">
+                    <div class="placeholder-text">Configure parameters & run simulation</div>
+                </div>
+            </div>
+
+            <!-- 2. Hyperlocal Forecast Panel -->
+            <div id="hyperlocal-tab" class="tab-content" data-category="command">
+                <header class="panel-header">
+                    <h2><i data-lucide="grid-3x3"></i> Hyperlocal Forecast</h2>
+                    <p class="panel-desc">Street-level flood prediction</p>
+                </header>
+
+                <div class="micro-weather-grid" id="micro-weather">
+                    <div class="weather-chip"><i data-lucide="droplets"></i><span>--</span><small>Humidity</small></div>
+                    <div class="weather-chip"><i data-lucide="wind"></i><span>--</span><small>Wind</small></div>
+                    <div class="weather-chip"><i data-lucide="cloud-rain"></i><span>--</span><small>Rainfall</small></div>
+                    <div class="weather-chip"><i data-lucide="gauge"></i><span>--</span><small>Pressure</small></div>
+                </div>
+
+                <button id="run-hyperlocal" class="btn-primary"><i data-lucide="scan"></i> Scan Streets</button>
+
+                <div class="stat-row" id="hyperlocal-stats" style="margin-top:1rem;">
+                    <div class="mini-stat"><span class="mini-val" id="hl-cells">--</span><small>Cells</small></div>
+                    <div class="mini-stat"><span class="mini-val danger" id="hl-danger">--</span><small>High Risk</small></div>
+                    <div class="mini-stat"><span class="mini-val" id="hl-avg">--</span><small>Avg Risk</small></div>
+                </div>
+
+                <div id="hyperlocal-grid" class="scroll-area glass-inset" style="margin-top:0.75rem;min-height:100px;">
+                    <div class="placeholder-text">Click scan to analyze street-level risk</div>
+                </div>
+            </div>
+
+            <!-- 3. Drone Swarm Panel -->
+            <div id="drone-tab" class="tab-content" data-category="command">
+                <header class="panel-header">
+                    <h2><i data-lucide="plane"></i> Drone Swarm</h2>
+                    <p class="panel-desc">Autonomous flood zone monitoring</p>
+                </header>
+
+                <div class="stat-row" id="drone-stats">
+                    <div class="mini-stat"><span class="mini-val" id="dr-active">--</span><small>Active</small></div>
+                    <div class="mini-stat"><span class="mini-val danger" id="dr-victims">--</span><small>Victims</small></div>
+                    <div class="mini-stat"><span class="mini-val" id="dr-spread">--</span><small>km² Water</small></div>
+                </div>
+
+                <button id="refresh-drones" class="btn-primary"><i data-lucide="refresh-cw"></i> Refresh Telemetry</button>
+                <div id="drone-list" class="scroll-area" style="margin-top:1rem;"></div>
+            </div>
+
+            <!-- New: Multi-Disaster Panel -->
+            <div id="disaster-tab" class="tab-content" data-category="command">
+                <header class="panel-header">
+                    <h2><i data-lucide="layers"></i> Multi-Disaster AI</h2>
+                    <p class="panel-desc">Switch between disaster prediction models</p>
+                </header>
+                <div class="control-card">
+                    <label>Active Threat Model</label>
+                    <div class="disaster-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.5rem;">
+                        <button class="disaster-btn active" data-type="flood"><i data-lucide="waves"></i> Flood</button>
+                        <button class="disaster-btn" data-type="cyclone"><i data-lucide="wind"></i> Cyclone</button>
+                        <button class="disaster-btn" data-type="landslide"><i data-lucide="mountain"></i> Landslide</button>
+                        <button class="disaster-btn" data-type="earthquake"><i data-lucide="activity"></i> Earthquake</button>
+                    </div>
+                </div>
+                <div id="disaster-results" class="scroll-area glass-inset" style="margin-top:1rem;">
+                    <div class="placeholder-text">Select a model to initialize AI</div>
+                </div>
+            </div>
+
+            <!-- New: Satellite Sentinel Panel -->
+            <div id="satellite-intel-tab" class="tab-content" data-category="command">
+                <header class="panel-header">
+                    <h2><i data-lucide="satellite"></i> AI Satellite Sentinel</h2>
+                    <p class="panel-desc">High-altitude orbital intelligence pass</p>
+                </header>
+                <div class="stat-row">
+                    <div class="mini-stat"><span class="mini-val" id="sat-points">--</span><small>Anomalies</small></div>
+                    <div class="mini-stat"><span class="mini-val" id="sat-cloud">--</span><small>Cloud %</small></div>
+                    <div class="mini-stat"><span class="mini-val" id="sat-latency">--</span><small>Latency</small></div>
+                </div>
+                <button id="run-satellite-intel" class="btn-primary"><i data-lucide="orbit"></i> Initiate AI Earth-Scan</button>
+                <div id="satellite-intel-results" class="scroll-area" style="margin-top:1rem;">
+                    <div class="placeholder-text">Scan area from orbital grid</div>
+                </div>
+            </div>
+
+            <!-- New: Prediction AI Panel -->
+            <div id="prediction-tab" class="tab-content" data-category="command">
+                <header class="panel-header">
+                    <h2><i data-lucide="line-chart"></i> Deep Prediction AI</h2>
+                    <p class="panel-desc">Historical data vs Weather forecasting</p>
+                </header>
+                <div class="stat-row">
+                    <div class="mini-stat"><span class="mini-val" id="pred-conf">--</span><small>Confidence</small></div>
+                    <div class="mini-stat"><span class="mini-val" id="pred-trend">--</span><small>Trend</small></div>
+                </div>
+                <button id="run-prediction" class="btn-primary"><i data-lucide="trending-up"></i> Analyze Future Risks</button>
+                <div id="prediction-results" class="scroll-area" style="margin-top:1rem;">
+                    <div class="placeholder-text">Ready for historical sync...</div>
+                </div>
+            </div>
+
+            <!-- New: 7-Day Hydro Outlook Panel -->
+            <div id="hydro-tab" class="tab-content" data-category="command">
+                <header class="panel-header">
+                    <h2><i data-lucide="calendar-days"></i> 7-Day Hydro-Outlook</h2>
+                    <p class="panel-desc">Day-wise projected water levels & floods</p>
+                </header>
+                <div class="stat-row">
+                    <div class="mini-stat"><span class="mini-val" id="hydro-avg">--</span><small>Avg Level (m)</small></div>
+                    <div class="mini-stat"><span class="mini-val" id="hydro-peak">--</span><small>Peak Expected</small></div>
+                </div>
+                <button id="run-hydro-outlook" class="btn-primary"><i data-lucide="clock"></i> Generate 7-Day Forecast</button>
+                <div id="hydro-results" class="scroll-area glass-inset" style="margin-top:1rem; min-height: 200px;">
+                    <div class="placeholder-text">Click to forecast hydrological trend</div>
+                </div>
+            </div>
+
+            <!-- New: Satellite Comparison Panel -->
+            <div id="compare-tab" class="tab-content" data-category="command">
+                <header class="panel-header">
+                    <h2><i data-lucide="split"></i> Orbital Contrast</h2>
+                    <p class="panel-desc">Before vs After flood analysis</p>
+                </header>
+                <button id="run-comparison" class="btn-primary"><i data-lucide="scan-search"></i> Comparative Scan</button>
+                <div id="compare-results" class="comparison-container scroll-area" style="margin-top:1rem;">
+                    <div class="placeholder-text">Initiate comparative analysis</div>
+                </div>
+            </div>
+
+            <!-- ═══════════════════════════════════════════ -->
+            <!-- RESCUE OPS PANELS -->
+            <!-- ═══════════════════════════════════════════ -->
+
+            <!-- 4. Human Detection Panel -->
+            <div id="rescue-tab" class="tab-content" data-category="rescue">
+                <header class="panel-header">
+                    <h2><i data-lucide="scan-eye"></i> Human Detection</h2>
+                    <p class="panel-desc">AI-powered victim detection & rescue assist</p>
+                </header>
+
+                <div class="stat-row">
+                    <div class="mini-stat"><span class="mini-val danger" id="hd-total">--</span><small>Detected</small></div>
+                    <div class="mini-stat"><span class="mini-val" id="hd-critical">--</span><small>Critical</small></div>
+                    <div class="mini-stat"><span class="mini-val" id="hd-ndrf">--</span><small>NDRF Units</small></div>
+                </div>
+
+                <button id="scan-humans" class="btn-primary"><i data-lucide="eye"></i> Scan for Victims</button>
+                <div id="detection-list" class="scroll-area" style="margin-top:1rem;"></div>
+            </div>
+
+            <!-- New: AI Decision Engine Panel -->
+            <div id="decision-tab" class="tab-content" data-category="rescue">
+                <header class="panel-header">
+                    <h2><i data-lucide="zap"></i> AI Decision Engine</h2>
+                    <p class="panel-desc">Real-time autonomous response actions</p>
+                </header>
+                <div class="stat-row">
+                    <div class="mini-stat"><span class="mini-val" id="dec-actions">--</span><small>Actions</small></div>
+                    <div class="mini-stat"><span class="mini-val" id="dec-auto">--</span><small>Auto-Trigger</small></div>
+                </div>
+                <button id="run-decision" class="btn-primary"><i data-lucide="brain-circuit"></i> Process Decision Matrix</button>
+                <div id="decision-list" class="scroll-area" style="margin-top:1rem;"></div>
+            </div>
+
+            <!-- New: Auto SOS Detection Panel -->
+            <div id="autosos-tab" class="tab-content" data-category="rescue">
+                <header class="panel-header">
+                    <h2><i data-lucide="rfid"></i> Auto SOS Detection</h2>
+                    <p class="panel-desc">Autonomous distress signal monitoring</p>
+                </header>
+                <div class="stat-row">
+                    <div class="mini-stat"><span class="mini-val danger" id="asos-total">--</span><small>Signals</small></div>
+                    <div class="mini-stat"><span class="mini-val" id="asos-critical">--</span><small>Critical</small></div>
+                </div>
+                <button id="scan-autosos" class="btn-primary"><i data-lucide="radar"></i> Monitor Activity</button>
+                <div id="autosos-list" class="scroll-area" style="margin-top:1rem;"></div>
+            </div>
+
+            <!-- New: Anti-Gravity Drone Supply Panel -->
+            <div id="drone-supply-tab" class="tab-content" data-category="rescue">
+                <header class="panel-header">
+                    <h2><i data-lucide="box"></i> Supply Drop (Anti-Gravity)</h2>
+                    <p class="panel-desc">Emergency supplies via AG drones</p>
+                </header>
+                <div class="control-card">
+                    <label>Select Supplies</label>
+                    <select id="supply-item" class="select-cyber">
+                        <option value="Medical Kit">🩺 Medical Kit</option>
+                        <option value="Food Ration">🍱 Food Ration</option>
+                        <option value="Clean Water">💧 Clean Water</option>
+                        <option value="Battery Pack">🔋 Battery Pack</option>
+                    </select>
+                </div>
+                <button id="dispatch-supply" class="btn-primary"><i data-lucide="send"></i> Dispatch AG-Drone</button>
+                <div id="supply-status" class="scroll-area" style="margin-top:1rem;"></div>
+            </div>
+
+            <!-- 5. Voice Assistant Panel -->
+            <div id="voice-tab" class="tab-content" data-category="rescue">
+                <header class="panel-header">
+                    <h2><i data-lucide="volume-2"></i> Voice AI Assistant</h2>
+                    <p class="panel-desc">Multi-language emergency alerts</p>
+                </header>
+
+                <div class="control-card">
+                    <label>Language</label>
+                    <select id="voice-lang" class="select-cyber">
+                        <option value="en">🇬🇧 English</option>
+                        <option value="hi">🇮🇳 Hindi (हिन्दी)</option>
+                        <option value="ta">🇮🇳 Tamil (தமிழ்)</option>
+                        <option value="bn">🇮🇳 Bengali (বাংলা)</option>
+                        <option value="te">🇮🇳 Telugu (తెలుగు)</option>
+                        <option value="mr">🇮🇳 Marathi (मराठी)</option>
+                    </select>
+                </div>
+
+                <div class="voice-actions">
+                    <button class="voice-action-btn" data-alert="flood_alert"><i data-lucide="alert-triangle"></i> Flood Alert</button>
+                    <button class="voice-action-btn" data-alert="evacuate"><i data-lucide="move"></i> Evacuate</button>
+                    <button class="voice-action-btn safe" data-alert="safe"><i data-lucide="shield-check"></i> Safe Status</button>
+                </div>
+
+                <div id="voice-output" class="glass-inset scroll-area" style="margin-top:1rem;min-height:120px;">
+                    <div class="placeholder-text">Select language & alert type</div>
+                </div>
+            </div>
+
+            <!-- 6. Mesh Network Panel -->
+            <div id="mesh-tab" class="tab-content" data-category="rescue">
+                <header class="panel-header">
+                    <h2><i data-lucide="network"></i> Mesh Network</h2>
+                    <p class="panel-desc">Peer-to-peer communication (no internet)</p>
+                </header>
+
+                <div class="stat-row">
+                    <div class="mini-stat"><span class="mini-val" id="mesh-nodes">--</span><small>Nodes</small></div>
+                    <div class="mini-stat"><span class="mini-val" id="mesh-online">--</span><small>Online</small></div>
+                    <div class="mini-stat"><span class="mini-val" id="mesh-msgs">--</span><small>Messages</small></div>
+                </div>
+
+                <div class="alert-box warning">
+                    <i data-lucide="wifi-off"></i>
+                    <span>Internet Offline — Mesh Active</span>
+                </div>
+
+                <button id="refresh-mesh" class="btn-primary"><i data-lucide="radio"></i> Refresh Network</button>
+
+                <div id="mesh-list" class="scroll-area" style="margin-top:1rem;"></div>
+            </div>
+
+            <!-- 15. Relief Logistics Panel -->
+            <div id="logistics-tab" class="tab-content" data-category="rescue">
+                <header class="panel-header">
+                    <h2><i data-lucide="truck"></i> Relief Logistics</h2>
+                    <p class="panel-desc">AI-optimized aid distribution</p>
+                </header>
+
+                <div class="stat-row">
+                    <div class="mini-stat"><span class="mini-val" id="log-centers">--</span><small>Centers</small></div>
+                    <div class="mini-stat"><span class="mini-val" id="log-served">--</span><small>Served</small></div>
+                    <div class="mini-stat"><span class="mini-val" id="log-score">--</span><small>Score</small></div>
+                </div>
+
+                <button id="optimize-logistics" class="btn-primary"><i data-lucide="route"></i> Optimize Routes</button>
+
+                <div id="logistics-list" class="scroll-area" style="margin-top:1rem;"></div>
+            </div>
+
+            <!-- ═══════════════════════════════════════════ -->
+            <!-- INTELLIGENCE PANELS -->
+            <!-- ═══════════════════════════════════════════ -->
+
+            <!-- 8. Health Risk Panel -->
+            <div id="health-tab" class="tab-content" data-category="intel">
+                <header class="panel-header">
+                    <h2><i data-lucide="heart-pulse"></i> Health Risk AI</h2>
+                    <p class="panel-desc">Post-flood disease outbreak prediction</p>
+                </header>
+
+                <div class="stat-row">
+                    <div class="mini-stat"><span class="mini-val danger" id="hr-level">--</span><small>Alert</small></div>
+                    <div class="mini-stat"><span class="mini-val" id="hr-cases">--</span><small>Cases</small></div>
+                    <div class="mini-stat"><span class="mini-val" id="hr-water">--</span><small>Contam.</small></div>
+                </div>
+
+                <button id="predict-health" class="btn-primary"><i data-lucide="activity"></i> Predict Outbreaks</button>
+
+                <div id="health-list" class="scroll-area" style="margin-top:1rem;"></div>
+            </div>
+
+            <!-- 9. Traffic AI Panel -->
+            <div id="traffic-tab" class="tab-content" data-category="intel">
+                <header class="panel-header">
+                    <h2><i data-lucide="navigation"></i> Traffic & Route AI</h2>
+                    <p class="panel-desc">Real-time safe evacuation routing</p>
+                </header>
+
+                <div class="stat-row">
+                    <div class="mini-stat"><span class="mini-val danger" id="tr-blocked">--</span><small>Blocked</small></div>
+                    <div class="mini-stat"><span class="mini-val" id="tr-routes">--</span><small>Routes</small></div>
+                </div>
+
+                <button id="find-routes" class="btn-primary"><i data-lucide="map-pin"></i> Find Safe Routes</button>
+
+                <div id="traffic-list" class="scroll-area" style="margin-top:1rem;"></div>
+            </div>
+
+            <!-- 10. Infrastructure Panel -->
+            <div id="infra-tab" class="tab-content" data-category="intel">
+                <header class="panel-header">
+                    <h2><i data-lucide="building-2"></i> Infrastructure AI</h2>
+                    <p class="panel-desc">Flood-resilient infrastructure suggestions</p>
+                </header>
+
+                <div class="stat-row">
+                    <div class="mini-stat"><span class="mini-val" id="inf-vuln">--</span><small>Vulnerability</small></div>
+                    <div class="mini-stat"><span class="mini-val" id="inf-cost">--</span><small>Cost (Cr)</small></div>
+                    <div class="mini-stat"><span class="mini-val" id="inf-impact">--</span><small>Impact</small></div>
+                </div>
+
+                <button id="get-infra" class="btn-primary"><i data-lucide="lightbulb"></i> Get Suggestions</button>
+
+                <div id="infra-list" class="scroll-area" style="margin-top:1rem;"></div>
+            </div>
+
+            <!-- 11. Environment Panel -->
+            <div id="environ-tab" class="tab-content" data-category="intel">
+                <header class="panel-header">
+                    <h2><i data-lucide="leaf"></i> Environmental Monitor</h2>
+                    <p class="panel-desc">Soil, crop & ecosystem tracking</p>
+                </header>
+
+                <button id="scan-environ" class="btn-primary"><i data-lucide="scan-line"></i> Scan Environment</button>
+                <div id="environ-results" class="scroll-area" style="margin-top:1rem;"></div>
+            </div>
+
+            <!-- New: Human Behavior Prediction Panel -->
+            <div id="behavior-tab" class="tab-content" data-category="intel">
+                <header class="panel-header">
+                    <h2><i data-lucide="users-2"></i> Behavior Prediction</h2>
+                    <p class="panel-desc">AI-modeled crowd movement & chaos risk</p>
+                </header>
+                <div class="stat-row">
+                    <div class="mini-stat"><span class="mini-val" id="bh-zones">--</span><small>Zones</small></div>
+                    <div class="mini-stat"><span class="mini-val danger" id="bh-risk">--</span><small>High Risk</small></div>
+                </div>
+                <button id="predict-behavior" class="btn-primary"><i data-lucide="trending-up"></i> Analyze Movement</button>
+                <div id="behavior-list" class="scroll-area" style="margin-top:1rem;"></div>
+            </div>
+
+            <!-- New: Power & Electricity Risk Panel -->
+            <div id="powerrisk-tab" class="tab-content" data-category="intel">
+                <header class="panel-header">
+                    <h2><i data-lucide="zap"></i> Power Risk Monitor</h2>
+                    <p class="panel-desc">Electrocution & grid hazard detection</p>
+                </header>
+                <div class="stat-row">
+                    <div class="mini-stat"><span class="mini-val" id="pr-zones">--</span><small>Zones</small></div>
+                    <div class="mini-stat"><span class="mini-val danger" id="pr-extreme">--</span><small>Extreme</small></div>
+                </div>
+                <button id="scan-powerrisk" class="btn-primary"><i data-lucide="power"></i> Scan Electrical Grid</button>
+                <div id="powerrisk-list" class="scroll-area" style="margin-top:1rem;"></div>
+            </div>
+
+            <!-- ═══════════════════════════════════════════ -->
+            <!-- GOVERNANCE PANELS -->
+            <!-- ═══════════════════════════════════════════ -->
+
+            <!-- 7. Blockchain Relief Panel -->
+            <div id="blockchain-tab" class="tab-content" data-category="govern">
+                <header class="panel-header">
+                    <h2><i data-lucide="link-2"></i> Blockchain Relief</h2>
+                    <p class="panel-desc">Transparent aid tracking ledger</p>
+                </header>
+
+                <div class="stat-row">
+                    <div class="mini-stat"><span class="mini-val" id="bc-txns">--</span><small>Txns</small></div>
+                    <div class="mini-stat"><span class="mini-val" id="bc-funds">--</span><small>Funds (L)</small></div>
+                    <div class="mini-stat"><span class="mini-val" id="bc-trust">--</span><small>Trust %</small></div>
+                </div>
+
+                <button id="load-blockchain" class="btn-primary"><i data-lucide="blocks"></i> Load Ledger</button>
+
+                <div id="blockchain-list" class="scroll-area" style="margin-top:1rem;"></div>
+            </div>
+
+            <!-- 12. Insurance Claims Panel -->
+            <div id="insurance-tab" class="tab-content" data-category="govern">
+                <header class="panel-header">
+                    <h2><i data-lucide="file-check"></i> Insurance Claim AI</h2>
+                    <p class="panel-desc">Instant damage assessment & claims</p>
+                </header>
+
+                <div class="control-card">
+                    <label>Damage Type</label>
+                    <select id="claim-type" class="select-cyber">
+                        <option value="Property">🏠 Property</option>
+                        <option value="Vehicle">🚗 Vehicle</option>
+                        <option value="Crop">🌾 Crop</option>
+                        <option value="Livestock">🐄 Livestock</option>
+                    </select>
+                </div>
+
+                <button id="file-claim" class="btn-primary"><i data-lucide="upload"></i> File Instant Claim</button>
+                <div id="claim-result" class="scroll-area glass-inset" style="margin-top:1rem;min-height:120px;">
+                    <div class="placeholder-text">Select damage type & file claim</div>
+                </div>
+            </div>
+
+            <!-- New: AI Policy Suggestion Panel -->
+            <div id="policy-tab" class="tab-content" data-category="govern">
+                <header class="panel-header">
+                    <h2><i data-lucide="scroll"></i> AI Policy Hub</h2>
+                    <p class="panel-desc">Government level mitigation strategies</p>
+                </header>
+                <div class="stat-row">
+                    <div class="mini-stat"><span class="mini-val" id="pol-count">--</span><small>Proposals</small></div>
+                    <div class="mini-stat"><span class="mini-val" id="pol-savings">--</span><small>Savings</small></div>
+                </div>
+                <button id="generate-policy" class="btn-primary"><i data-lucide="cpu"></i> Generate Recommendations</button>
+                <div id="policy-list" class="scroll-area" style="margin-top:1rem;"></div>
+            </div>
+
+            <!-- ═══════════════════════════════════════════ -->
+            <!-- COMMUNITY PANELS -->
+            <!-- ═══════════════════════════════════════════ -->
+
+            <!-- 13. Gamified Awareness Panel -->
+            <div id="game-tab" class="tab-content" data-category="community">
+                <header class="panel-header">
+                    <h2><i data-lucide="gamepad-2"></i> Flood Safety Quiz</h2>
+                    <p class="panel-desc">Test your disaster preparedness</p>
+                </header>
+
+                <div class="quiz-score-bar">
+                    <span id="quiz-score">Score: 0/0</span>
+                    <span id="quiz-timer" class="timer-badge">⏱ 2:00</span>
+                </div>
+
+                <button id="start-quiz" class="btn-primary"><i data-lucide="play"></i> Start Quiz</button>
+
+                <div id="quiz-area" class="scroll-area" style="margin-top:1rem;"></div>
+            </div>
+
+            <!-- 14. Wearable Alerts Panel -->
+            <div id="wearable-tab" class="tab-content" data-category="community">
+                <header class="panel-header">
+                    <h2><i data-lucide="watch"></i> Wearable Devices</h2>
+                    <p class="panel-desc">Smart flood alert bands</p>
+                </header>
+
+                <div class="stat-row">
+                    <div class="mini-stat"><span class="mini-val" id="wb-total">--</span><small>Devices</small></div>
+                    <div class="mini-stat"><span class="mini-val" id="wb-active">--</span><small>Active</small></div>
+                    <div class="mini-stat"><span class="mini-val" id="wb-alerts">--</span><small>Alerts</small></div>
+                </div>
+
+                <button id="refresh-wearables" class="btn-primary"><i data-lucide="bluetooth"></i> Sync Devices</button>
+
+                <div id="wearable-list" class="scroll-area" style="margin-top:1rem;"></div>
+            </div>
+
+            <!-- New: Live Broadcasts Panel -->
+            <div id="broadcast-tab" class="tab-content" data-category="community">
+                <header class="panel-header">
+                    <h2><i data-lucide="radio"></i> Live Newsroom</h2>
+                    <p class="panel-desc">Access real-time emergency broadcasts</p>
+                </header>
+                <div id="stream-player" class="glass-inset" style="margin-bottom: 1rem; border-radius: var(--radius-sm); overflow: hidden; aspect-ratio: 16/9; display: flex; align-items: center; justify-content: center; background: #000;">
+                    <div class="placeholder-text">SELECT A BROADCAST CHANNEL</div>
+                </div>
+                <div id="broadcast-grid" class="broadcast-grid scroll-area">
+                    <!-- Dynamic Stream Cards -->
+                </div>
+            </div>
+
+            <!-- About Panel -->
+            <div id="about-tab" class="tab-content" data-category="community">
+                <header class="panel-header">
+                    <h2><i data-lucide="info"></i> About FloodSense AI</h2>
+                </header>
+                <div class="about-card glass-inset scroll-area">
+                    <h3>Mission: FloodSense AI v7.0 Ultimate</h3>
+                    <p>The world's most advanced disaster intelligence platform — unified prediction, autonomous response, and survival connectivity.</p>
+                    <div style="background: rgba(0, 229, 255, 0.1); border: 1px solid var(--primary); padding: 0.75rem; border-radius: var(--radius-xs); margin-top: 1rem; font-weight: 700; color: var(--primary); text-align: center;">
+                        “Our system is not just a flood detection app, it is a complete disaster intelligence platform capable of prediction, prevention, and survival even without internet.”
+                    </div>
+
+                    <div class="tech-stack" style="margin-top:1rem;">
+                        <h4>System Modules</h4>
+                        <ul>
+                            <li><strong>Digital Twin</strong>: Virtual river simulation</li>
+                            <li><strong>Hyperlocal AI</strong>: Street-level forecasting</li>
+                            <li><strong>Garuda Swarm</strong>: Autonomous drone fleet</li>
+                            <li><strong>Vision Rescue</strong>: Human detection AI</li>
+                            <li><strong>Voice Guard</strong>: Multi-language assistant</li>
+                            <li><strong>MeshNet</strong>: Offline peer-to-peer comms</li>
+                            <li><strong>ChainRelief</strong>: Blockchain transparency</li>
+                            <li><strong>HealthPredict</strong>: Disease outbreak AI</li>
+                            <li><strong>RouteGuard</strong>: Smart traffic routing</li>
+                            <li><strong>InfraPlan</strong>: Resilient infrastructure AI</li>
+                            <li><strong>EcoWatch</strong>: Environmental monitoring</li>
+                            <li><strong>ClaimFlash</strong>: Instant insurance AI</li>
+                            <li><strong>FloodQuiz</strong>: Gamified awareness</li>
+                            <li><strong>WearGuard</strong>: Wearable alert bands</li>
+                            <li><strong>LogisticsAI</strong>: Relief optimization</li>
+                        </ul>
+                    </div>
+
+                    <div class="protocol-box high" style="margin-top:1rem;">
+                        <strong>🔴 Classification: High Magnitude</strong>
+                        <p>Events exceeding 500 fatalities OR causing multi-state infrastructure disruption.</p>
+                    </div>
+                    <div class="protocol-box low">
+                        <strong>🟡 Classification: Low/Moderate</strong>
+                        <p>Localized events with fatalities below 500 and contained regional impact.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="action-footer">
+                <button id="download-report" class="btn-outline"><i data-lucide="file-json"></i> Export Report</button>
+            </div>
+            <!-- New: Admin Profile Panel -->
+            <div id="admin-profile-tab" class="tab-content" data-category="admin">
+                <header class="panel-header">
+                    <h2><i data-lucide="user"></i> Command Profile</h2>
+                    <p class="panel-desc">Officer credentials & personal telemetry</p>
+                </header>
+                <div class="profile-card glass-inset">
+                    <div class="profile-header">
+                        <div class="profile-avatar-container">
+                            <img src="admin_avatar_commander_1775841807075.png" alt="Admin Avatar" class="profile-avatar">
+                            <div class="avatar-status online"></div>
+                        </div>
+                        <div class="profile-info">
+                            <h3 id="admin-name">DeepMind Commander</h3>
+                            <span class="profile-id">ID: ADM-7-DELTA</span>
+                            <div class="clearance-badge">CLEARANCE: LEVEL 5</div>
+                        </div>
+                    </div>
+                    <div class="profile-stats">
+                        <div class="mini-stat"><span class="mini-val" id="adm-ops">42</span><small>Ops</small></div>
+                        <div class="mini-stat"><span class="mini-val" id="adm-broadcasts">128</span><small>Alerts</small></div>
+                        <div class="mini-stat"><span class="mini-val" id="adm-uptime">100%</span><small>Uptime</small></div>
+                    </div>
+                </div>
+                <div class="env-section">
+                    <h4>System Settings</h4>
+                    <div class="control-card">
+                        <div class="switch-row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                            <span><i data-lucide="volume-2" style="width:14px; vertical-align:middle; margin-right:5px"></i> Auto-Announce (Critical)</span>
+                            <label class="switch"><input type="checkbox" id="auto-announce-toggle"><span class="slider"></span></label>
+                        </div>
+                        <div class="switch-row" style="display: flex; justify-content: space-between; align-items: center;">
+                            <span><i data-lucide="mic" style="width:14px; vertical-align:middle; margin-right:5px"></i> Voice Commands</span>
+                            <label class="switch"><input type="checkbox" id="voice-commands-toggle" checked><span class="slider"></span></label>
+                        </div>
+                    </div>
+                </div>
+                <div class="env-section">
+                    <h4>Recent Activity</h4>
+                    <div id="admin-activity-log" class="scroll-area glass-inset" style="max-height: 150px;">
+                        <div class="log-item" style="font-size: 0.65rem; padding: 0.3rem 0; border-bottom: 1px solid var(--glass-border);"><small style="color:var(--primary); margin-right:5px">10:42 PM</small> <span>System login verified</span></div>
+                        <div class="log-item" style="font-size: 0.65rem; padding: 0.3rem 0;"><small style="color:var(--primary); margin-right:5px">08:15 PM</small> <span>Global alert sent to 50k users</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="admin-dashboard-tab" class="tab-content" data-category="admin">
+                <header class="panel-header">
+                    <h2><i data-lucide="activity"></i> Admin Command</h2>
+                    <p class="panel-desc">Global system health & pulse</p>
+                </header>
+                <div id="admin-stats-grid" class="admin-grid">
+                    <!-- Dynamic Stats Cards -->
+                </div>
+                <button id="refresh-admin" class="btn-primary" style="margin-top:1rem;"><i data-lucide="refresh-cw"></i> Sync Dashboard</button>
+            </div>
+
+            <div id="user-alerts-tab" class="tab-content" data-category="admin">
+                <header class="panel-header">
+                    <h2><i data-lucide="megaphone"></i> Emergency Broadcast</h2>
+                    <p class="panel-desc">Direct alerts to connected residents</p>
+                </header>
+                <div class="control-card">
+                    <label>Alert Level</label>
+                    <select id="alert-severity" class="select-cyber">
+                        <option value="CRITICAL">🚨 CRITICAL EVACUATION</option>
+                        <option value="WARNING">⚠️ SEVERE WARNING</option>
+                        <option value="INFO">ℹ️ INFORMATION UPDATE</option>
+                    </select>
+                    <label style="margin-top:0.5rem">Broadcast Message</label>
+                    <textarea id="broadcast-msg" class="textarea-cyber" placeholder="Enter emergency message..."></textarea>
+                </div>
+                <button id="send-broadcast" class="btn-primary" style="background: var(--critical)"><i data-lucide="radio"></i> BROADCAST ALERT</button>
+                
+                <div class="env-section" style="margin-top: 1rem;">
+                    <h4>Broadcast History (AI Audio)</h4>
+                    <div id="broadcast-audio-log" class="scroll-area glass-inset" style="max-height: 120px;">
+                        <!-- Broadcast replay items -->
+                    </div>
+                </div>
+
+                <div id="broadcast-history" class="scroll-area" style="margin-top:1rem;"></div>
+            </div>
+        </aside>
+
+        <!-- Map Container -->
+        <main id="map"></main>
+
+        <!-- Floating SOS HUD -->
+        <div class="hud bottom-right">
+            <button class="sos-btn pulse-red" id="sos-trigger">
+                <i data-lucide="alert-triangle"></i> SOS PROTOCOL
+            </button>
+        </div>
+
+        <!-- Emergency SOS Overlay -->
+        <div id="sos-overlay" class="emergency-overlay">
+            <div class="emergency-content glass">
+                <div class="emergency-header">
+                    <i data-lucide="radio" class="distress-icon"></i>
+                    <h2>EMERGENCY SIGNAL ACTIVE</h2>
+                </div>
+                <div class="emergency-body">
+                    <p class="emergency-status">BROADCASTING DISTRESS SIGNAL...</p>
+                    <div class="emergency-telemetry">
+                        <span id="sos-lat">LAT: --</span>
+                        <span id="sos-lon">LON: --</span>
+                    </div>
+                    <div class="emergency-beacon">
+                        <label>BEACON ID:</label>
+                        <span id="beacon-id">PENDING...</span>
+                    </div>
+                    <p class="responder-note">Response units NDRF Unit 4 / Coast Guard notified.</p>
+                </div>
+                <button id="cancel-sos" class="btn-cancel"><i data-lucide="chevron-left"></i> BACK TO COMMAND</button>
+            </div>
+        </div>
+
+        <!-- Global Threat Alarm Overlay -->
+        <div id="global-alarm-overlay" class="emergency-overlay">
+            <div class="emergency-content glass" style="border-color: var(--critical); box-shadow: 0 0 50px rgba(255,61,113,0.5);">
+                <div class="emergency-header" style="color: var(--critical);">
+                    <i data-lucide="siren" class="distress-icon pulse-red"></i>
+                    <h2>CRITICAL FLOOD THREAT DETECTED</h2>
+                </div>
+                <div class="emergency-body">
+                    <p class="emergency-status" id="alarm-reason">ANALYZING THREAT SIGNATURE...</p>
+                    <div class="emergency-telemetry">
+                        <span id="alarm-lat" style="color:var(--critical)">LAT: --</span>
+                        <span id="alarm-lon" style="color:var(--critical)">LON: --</span>
+                    </div>
+                    <p class="responder-note">Surveillance cameras re-directed. Drone swarm dispatched to target sector.</p>
+                </div>
+                <button id="dismiss-alarm" class="btn-cancel" style="background: rgba(255,61,113,0.2); border-color: var(--critical); color: #fff;"><i data-lucide="eye"></i> INVESTIGATE SECTOR</button>
+            </div>
+        </div>
+
+        <!-- VoxGuard AI Mic -->
+        <div class="voxguard-container" style="position: fixed; bottom: 2rem; left: 2rem; z-index: 9999; display: flex; align-items: center; gap: 1rem;">
+            <button id="vox-mic-btn" class="vox-btn" title="VoxGuard AI Assistant" style="width: 50px; height: 50px; border-radius: 50%; border: none; background: var(--primary); color: white; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 15px var(--primary-glow); position: relative;">
+                <div class="vox-ring"></div>
+                <i data-lucide="mic"></i>
+            </button>
+            <div id="vox-status" class="vox-status-bubble" style="background: rgba(0, 0, 0, 0.7); color: white; padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.65rem; border: 1px solid var(--glass-border); display: none;">VOXGUARD STANDBY...</div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
+    <script src="app.js"></script>
+    <script>lucide.createIcons();</script>
+</body>
+</html>
